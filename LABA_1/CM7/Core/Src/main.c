@@ -127,7 +127,7 @@ Error_Handler();
   while (1)
   {
 
-     /* HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin | LED_13_Pin | LED_14_Pin | LED_15_Pin, GPIO_PIN_SET);*/
+      HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin | LED_13_Pin | LED_14_Pin | LED_15_Pin, GPIO_PIN_SET);
       if (direction == 0)
       {
           // Направление "вперёд": GREEN → LED13 → LED14 → LED15

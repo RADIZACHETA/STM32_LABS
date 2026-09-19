@@ -127,26 +127,7 @@ Error_Handler();
   while (1)
   {
 	  if(HAL_GPIO_ReadPin(GPIOC, BUTTON_Pin) == GPIO_PIN_SET){
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
+
 	  }
 	  else {
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
@@ -193,7 +174,7 @@ void SystemClock_Config(void)
   HAL_PWREx_ConfigSupply(PWR_DIRECT_SMPS_SUPPLY);
   /** Configure the main internal regulator output voltage
   */
-  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE0);
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE3);
 
   while(!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY)) {}
   /** Initializes the RCC Oscillators according to the specified parameters
@@ -208,7 +189,7 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.PLL.PLLP = 2;
   RCC_OscInitStruct.PLL.PLLQ = 2;
   RCC_OscInitStruct.PLL.PLLR = 2;
-  RCC_OscInitStruct.PLL.PLLRGE = RCC_PLL1VCIRANGE_2;
+  RCC_OscInitStruct.PLL.PLLRGE = RCC_PLL1VCIRANGE_3;
   RCC_OscInitStruct.PLL.PLLVCOSEL = RCC_PLL1VCOWIDE;
   RCC_OscInitStruct.PLL.PLLFRACN = 8050;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
@@ -228,7 +209,7 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
   RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
   {
     Error_Handler();
   }
@@ -254,7 +235,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : BUTTON_Pin */
   GPIO_InitStruct.Pin = BUTTON_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(BUTTON_GPIO_Port, &GPIO_InitStruct);
 
@@ -264,6 +245,10 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOI, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
 }
 

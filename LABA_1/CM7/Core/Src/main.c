@@ -54,11 +54,24 @@ uint8_t pwm_step = 0;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
-
+void MakePulse(Pin_PulseTypeDef* str);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void MakePulse(Pin_PulseTypeDef* str)
+{
+	  for (uint16_t i = 0; i < str->Count; i++)
+	    {
+	        GPIOI->ODR &= ~(1 << str->Pins);
+
+	        HAL_Delay(str->Pulse);
+
+	        GPIOI->ODR |= (1 << str->Pins);
+
+	        HAL_Delay(str->Pause);
+	    }
+}
 
 /* USER CODE END 0 */
 
@@ -69,7 +82,11 @@ static void MX_GPIO_Init(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-
+	Pin_PulseTypeDef FirstStr;
+	FirstStr.Pins = 12;
+	FirstStr.Pulse = 1000;
+	FirstStr.Pause = 1000;
+	FirstStr.Count = 3;
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
   int32_t timeout;
@@ -120,7 +137,8 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_GPIO_WritePin(GPIOI, LED_13_Pin|LED_14_Pin|LED_15_Pin, GPIO_PIN_SET);
+  MakePulse(&FirstStr);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -128,31 +146,13 @@ Error_Handler();
   while (1)
   {
 
-      for (pwm_step = 0; pwm_step < 10; pwm_step++)
-      {
-          if (pwm_step < brightness)
-          {
 
-              HAL_GPIO_WritePin(GPIOI,
-                                GREEN_LED_Pin | LED_13_Pin | LED_14_Pin | LED_15_Pin,
-                                GPIO_PIN_RESET);
-          }
-          else
-          {
-
-              HAL_GPIO_WritePin(GPIOI,
-                                GREEN_LED_Pin | LED_13_Pin | LED_14_Pin | LED_15_Pin,
-                                GPIO_PIN_SET);
-          }
-
-
-          HAL_Delay(1);
-      }
 
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
+
   /* USER CODE END 3 */
 }
 
@@ -249,26 +249,10 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
-{
-    static uint32_t last_tick = 0;
-
-    if (GPIO_Pin == BUTTON_Pin)
-    {
-        uint32_t now = HAL_GetTick();
-        if (now - last_tick > 50)
-        {
-            last_tick = now;
 
 
-            brightness++;
-            if (brightness > 9)
-            {
-                brightness = 0;
-            }
-        }
-    }
-}
+
+
 /* USER CODE END 4 */
 
 /**

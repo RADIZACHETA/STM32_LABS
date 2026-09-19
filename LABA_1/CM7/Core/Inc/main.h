@@ -37,7 +37,13 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
-
+typedef struct
+{
+	uint8_t Pins;
+	uint16_t Pulse;
+	uint16_t Pause;
+	uint16_t Count;
+}Pin_PulseTypeDef;
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/

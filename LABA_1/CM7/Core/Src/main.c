@@ -46,7 +46,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+volatile uint8_t direction = 0;   // 0 - вперёд, 1 - назад
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -126,10 +126,8 @@ Error_Handler();
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if(HAL_GPIO_ReadPin(GPIOC, BUTTON_Pin) == GPIO_PIN_SET){
-
-	  }
-	  else {
+      if (direction == 0)
+      {
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
 		  HAL_Delay(125);
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin, GPIO_PIN_SET);
@@ -150,13 +148,35 @@ Error_Handler();
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin,
 		  GPIO_PIN_RESET);
 		  HAL_Delay(125);
-
-	  }
+      }
+      else
+      {
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin, GPIO_PIN_SET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin, GPIO_PIN_SET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin, GPIO_PIN_SET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin,
+		  GPIO_PIN_RESET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin,
+		  GPIO_PIN_RESET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin,
+		  GPIO_PIN_RESET);
+		  HAL_Delay(125);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin,
+		  GPIO_PIN_RESET);
+		  HAL_Delay(125);
+      }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
   }
+
   /* USER CODE END 3 */
 }
 
@@ -253,7 +273,14 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == BUTTON_Pin)
+    {
+        // Инвертируем флаг направления
+        direction = !direction;
+    }
+}
 /* USER CODE END 4 */
 
 /**

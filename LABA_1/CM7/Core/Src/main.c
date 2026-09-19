@@ -126,51 +126,55 @@ Error_Handler();
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
+     /* HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin | LED_13_Pin | LED_14_Pin | LED_15_Pin, GPIO_PIN_SET);*/
       if (direction == 0)
       {
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
+          // Направление "вперёд": GREEN → LED13 → LED14 → LED15
+          HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction != 0) continue;   // направление сменилось — начинаем заново
+
+          HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, LED_13_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction != 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, LED_13_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, LED_14_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction != 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, LED_14_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, LED_15_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction != 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, LED_15_Pin, GPIO_PIN_SET);
       }
       else
       {
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, GPIO_PIN_SET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_15_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_14_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, LED_13_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin,
-		  GPIO_PIN_RESET);
-		  HAL_Delay(125);
+          // Направление "назад": LED15 → LED14 → LED13 → GREEN
+          HAL_GPIO_WritePin(GPIOI, LED_15_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction == 0) continue;   // направление сменилось — начинаем заново
+
+          HAL_GPIO_WritePin(GPIOI, LED_15_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, LED_14_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction == 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, LED_14_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, LED_13_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction == 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, LED_13_Pin, GPIO_PIN_SET);
+          HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin, GPIO_PIN_RESET);
+          HAL_Delay(250);
+          if (direction == 0) continue;
+
+          HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin, GPIO_PIN_SET);
       }
     /* USER CODE END WHILE */
 
@@ -281,6 +285,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         direction = !direction;
     }
 }
+
 /* USER CODE END 4 */
 
 /**

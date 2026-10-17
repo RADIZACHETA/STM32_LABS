@@ -54,6 +54,9 @@ QSPI_HandleTypeDef hqspi;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_QUADSPI_Init(void);
+MT25TL01G_Error_t Reset_Enable_cmd(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mode);
+MT25TL01G_Error_t Reset_Memory_cmd(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mode);
+MT25TL01G_Error_t Wait_Memory_Ready(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mode);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -248,20 +251,85 @@ MT25TL01G_Error_t Reset_Enable_cmd(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mo
         return ERROR_CMD;
 
     /* 1-линейный режим для SPI, 4-линейный для QPI */
-command_send.InstructionMode    = (Mode == MT25TL01G_QPI_MODE) ? QSPI_INSTRUCTION_4_LINES : QSPI_INSTRUCTION_1_LINE;
-command_send.Instruction        = RESET_ENABLE_CMD;      /* 0x66 */
-command_send.AddressMode        = QSPI_ADDRESS_NONE;
-command_send.AlternateByteMode  = QSPI_ALTERNATE_BYTES_NONE;
-command_send.DataMode           = QSPI_DATA_NONE;        /* HAL сам ждёт TC */
-command_send.DummyCycles        = 0;
-command_send.DdrMode            = QSPI_DDR_MODE_DISABLE;
-command_send.DdrHoldHalfCycle   = QSPI_DDR_HHC_ANALOG_DELAY;
-command_send.SIOOMode           = QSPI_SIOO_INST_EVERY_CMD;
+    command_send.InstructionMode    = (Mode == MT25TL01G_QPI_MODE) ? QSPI_INSTRUCTION_4_LINES : QSPI_INSTRUCTION_1_LINE;
+    command_send.Instruction        = RESET_ENABLE_CMD;      /* 0x66 */
+    command_send.AddressMode        = QSPI_ADDRESS_NONE;
+    command_send.AlternateByteMode  = QSPI_ALTERNATE_BYTES_NONE;
+    command_send.DataMode           = QSPI_DATA_NONE;        /* HAL сам ждёт TC */
+    command_send.DummyCycles        = 0;
+    command_send.DdrMode            = QSPI_DDR_MODE_DISABLE;
+    command_send.DdrHoldHalfCycle   = QSPI_DDR_HHC_ANALOG_DELAY;
+    command_send.SIOOMode           = QSPI_SIOO_INST_EVERY_CMD;
 
-if (HAL_QSPI_Command(qspi, &command_send, DEFAULT_TIMEOUT) != HAL_OK)
+    if (HAL_QSPI_Command(qspi, &command_send, DEFAULT_TIMEOUT) != HAL_OK)
 {
-	return ERROR_CMD;
+    	return ERROR_CMD;
 }
+    return NO_ERROR;
+}
+
+
+MT25TL01G_Error_t Reset_Memory_cmd(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mode)
+{
+    QSPI_CommandTypeDef command_send = {0};
+
+    if (qspi == NULL)
+        return ERROR_CMD;
+
+    /* 1-линейный режим для SPI, 4-линейный для QPI */
+    command_send.InstructionMode    = (Mode == MT25TL01G_QPI_MODE) ?
+                                      QSPI_INSTRUCTION_4_LINES :
+                                      QSPI_INSTRUCTION_1_LINE;
+    command_send.Instruction        = MEMORY_RESET_CMD;      /* 0x99 */
+    command_send.AddressMode        = QSPI_ADDRESS_NONE;
+    command_send.AlternateByteMode  = QSPI_ALTERNATE_BYTES_NONE;
+    command_send.DataMode           = QSPI_DATA_NONE;
+    command_send.DummyCycles        = 0;
+    command_send.DdrMode            = QSPI_DDR_MODE_DISABLE;
+    command_send.DdrHoldHalfCycle   = QSPI_DDR_HHC_ANALOG_DELAY;
+    command_send.SIOOMode           = QSPI_SIOO_INST_EVERY_CMD;
+
+    if (HAL_QSPI_Command(qspi, &command_send, DEFAULT_TIMEOUT) != HAL_OK)
+{
+    	return ERROR_CMD;
+}
+    return NO_ERROR;
+}
+
+
+MT25TL01G_Error_t Wait_Memory_Ready(QSPI_HandleTypeDef *qspi, MT25TL01G_Mode_t Mode)
+{
+    QSPI_CommandTypeDef     s_command = {0};
+    QSPI_AutoPollingTypeDef s_config  = {0};
+
+    if (qspi == NULL)
+        return ERROR_AUTOPOLLING;
+
+    s_command.InstructionMode   = (Mode == MT25TL01G_QPI_MODE) ?
+                                  QSPI_INSTRUCTION_4_LINES :
+                                  QSPI_INSTRUCTION_1_LINE;
+    s_command.Instruction       = 0x05;                     /* READ_STATUS_REG_CMD */
+    s_command.AddressMode       = QSPI_ADDRESS_NONE;        /* у 0x05 адреса нет */
+    s_command.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE;
+    s_command.DataMode          = (Mode == MT25TL01G_QPI_MODE) ?
+                                  QSPI_DATA_4_LINES :
+                                  QSPI_DATA_1_LINE;
+    s_command.DummyCycles       = 2;
+    s_command.DdrMode           = QSPI_DDR_MODE_DISABLE;
+    s_command.DdrHoldHalfCycle  = QSPI_DDR_HHC_ANALOG_DELAY;
+    s_command.SIOOMode          = QSPI_SIOO_INST_EVERY_CMD;
+
+    s_config.Match           = 0x00;
+    s_config.Mask            = 0x101;
+    s_config.MatchMode       = QSPI_MATCH_MODE_AND;
+    s_config.StatusBytesSize = 2;
+    s_config.Interval        = 0x10;
+    s_config.AutomaticStop   = QSPI_AUTOMATIC_STOP_ENABLE;
+
+    if (HAL_QSPI_AutoPolling(qspi, &s_command, &s_config, DEFAULT_TIMEOUT) != HAL_OK)
+    {
+        return ERROR_AUTOPOLLING;
+    }
     return NO_ERROR;
 }
 /* USER CODE END 4 */

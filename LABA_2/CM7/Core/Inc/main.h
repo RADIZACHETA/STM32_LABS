@@ -40,9 +40,7 @@ ERROR_TRANSMIT,
 ERROR_RECEIVE,
 ERROR_AUTOPOLLING
 }MT25TL01G_Error_t; //тип данных для классификации кодов ошибки
-#define RESET_ENABLE_CMD   0x66
-#define MEMORY_RESET_CMD   0x99
-#define DEFAULT_TIMEOUT    5000
+
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
@@ -64,7 +62,18 @@ void Error_Handler(void);
 
 /* Private defines -----------------------------------------------------------*/
 /* USER CODE BEGIN Private defines */
+#define RESET_ENABLE_CMD   0x66
+#define MEMORY_RESET_CMD   0x99
+#define DEFAULT_TIMEOUT    5000
 
+#define READ_VCR_CMD    0x85
+#define WRITE_VCR_CMD   0x81
+#define WRITE_ENABLE_CMD 0x06
+
+#define WRITE_EVCR_CMD   0x61
+
+#define QUAD_IO_DTR_FAST_READ  0xED
+#define DTR_DUMMY_CYCLES       6U
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

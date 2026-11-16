@@ -62,18 +62,18 @@ void Error_Handler(void);
 
 /* Private defines -----------------------------------------------------------*/
 /* USER CODE BEGIN Private defines */
-#define RESET_ENABLE_CMD   0x66
-#define MEMORY_RESET_CMD   0x99
-#define DEFAULT_TIMEOUT    5000
+#define RESET_ENABLE_CMD                      0x66
+#define MEMORY_RESET_CMD                      0x99
+#define DEFAULT_TIMEOUT                       5000
 
-#define READ_VCR_CMD    0x85
-#define WRITE_VCR_CMD   0x81
-#define WRITE_ENABLE_CMD 0x06
+#define READ_STATUS_REGISTER                  0x05
+#define ENTER_4BYTE_ADDRESS_MODE              0xB7
+#define READ_VOLATILE_CONFIGURATION_REGISTER  0x85
+#define WRITE_ENABLE                          0x06
+#define WRITE_VOLATILE_CONFIGURATION_REGISTER 0x81
+#define ENTER_QUAD_INPUT_OUTPUT_MODE          0x35
 
-#define WRITE_EVCR_CMD   0x61
-
-#define QUAD_IO_DTR_FAST_READ  0xED
-#define DTR_DUMMY_CYCLES       6U
+#define DTR_QUAD_INPUT_OUTPUT_FASTREAD        0xED
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

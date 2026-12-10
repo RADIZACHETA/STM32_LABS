@@ -50,9 +50,9 @@ QSPI_HandleTypeDef hqspi;
 /* USER CODE BEGIN PV */
 int error_check;
 uint16_t VCR;
-uint8_t dst[50];
-uint8_t src[50];
-uint8_t dst2[50];
+uint8_t dst[1024];
+uint8_t src[1024];
+uint8_t dst2[1024];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -71,6 +71,7 @@ MT25TL01G_Error_t Enter_Quad_Input_Output_Mode_cmd(QSPI_HandleTypeDef *qspi, MT2
 MT25TL01G_Error_t QSPI_FastRead(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t Mode, uint32_t Address, uint8_t* data_p, uint32_t data_size, uint32_t Timeout);
 MT25TL01G_Error_t QSPI_WritePage(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t Mode, uint32_t Address, uint8_t* data_p, uint32_t data_size, uint32_t Timeout);
 MT25TL01G_Error_t QSPI_EraseSector(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t Mode, uint32_t Address);
+MT25TL01G_Error_t QSPI_Write_MultiPage(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t Mode, uint32_t Address, uint8_t* data_p, uint32_t data_size, uint32_t Timeout );
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -85,9 +86,11 @@ MT25TL01G_Error_t QSPI_EraseSector(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t M
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-	for (int i = 0; i < 50; i++) {
-	    src[i] = i;
-	}
+
+		for (int i = 0; i < 1024; i++) {
+			src[i] = i % 256;
+		}
+
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
   int32_t timeout;
@@ -140,52 +143,36 @@ Error_Handler();
   MX_QUADSPI_Init();
   /* USER CODE BEGIN 2 */
 
-  // 1. Сброс в SPI (флешка по умолчанию в SPI, поэтому QPI-сброс не нужен)
+  // Инициализация
   error_check = Reset_Enable_cmd(&hqspi, MT25TL01G_QPI_MODE);
   error_check = Memory_Reset_cmd(&hqspi, MT25TL01G_QPI_MODE);
-  HAL_Delay(200); // Ждем завершения сброса
-
-  // 2. Ожидание готовности (SPI)
+  HAL_Delay(200);
   error_check = Is_Ready_cmd(&hqspi, MT25TL01G_SPI_MODE);
-
-  // 3. 4-байтовая адресация (SPI)
   error_check = Enter_4Bytes_Address_Mode_cmd(&hqspi, MT25TL01G_SPI_MODE);
-
-  // 4. Чтение VCR
   error_check = Read_Volatile_Configuration_Register_cmd(&hqspi, MT25TL01G_SPI_MODE, &VCR);
-
-  // 5. Ожидание
   error_check = Is_Ready_cmd(&hqspi, MT25TL01G_SPI_MODE);
-
-  // 6. Запись VCR
   error_check = Write_Enable_cmd(&hqspi, MT25TL01G_SPI_MODE);
   VCR = 0x3B3B;
   error_check = Write_Volatile_Configuration_Register_cmd(&hqspi, MT25TL01G_SPI_MODE);
-
-  // 7. Ожидание
   error_check = Is_Ready_cmd(&hqspi, MT25TL01G_SPI_MODE);
-
-  // 8. Переход в Quad Mode
   error_check = Enter_Quad_Input_Output_Mode_cmd(&hqspi, MT25TL01G_SPI_MODE);
 
-  // 9. Чтение данных
+  // Очистка сектора памяти
   error_check = Write_Enable_cmd(&hqspi, MT25TL01G_QPI_MODE);
   error_check = QSPI_EraseSector(&hqspi, MT25TL01G_QPI_MODE, 0x100000);
   error_check = Is_Ready_cmd(&hqspi, MT25TL01G_QPI_MODE);
 
-  error_check = QSPI_FastRead(&hqspi, MT25TL01G_QPI_MODE, 0x100000, dst, 50, DEFAULT_TIMEOUT);
+  // Чтение массива dst
+  error_check = QSPI_FastRead(&hqspi, MT25TL01G_QPI_MODE, 0x100000, dst, 1024, DEFAULT_TIMEOUT);
 
-  // 10. Запись первых 10 значений
+  // Запись src
   error_check = Write_Enable_cmd(&hqspi, MT25TL01G_QPI_MODE);
-
+  error_check = Is_Ready_cmd(&hqspi, MT25TL01G_QPI_MODE);
+  error_check = QSPI_Write_MultiPage(&hqspi, MT25TL01G_QPI_MODE, 0x100000, src, 1024, DEFAULT_TIMEOUT);
   error_check = Is_Ready_cmd(&hqspi, MT25TL01G_QPI_MODE);
 
-  error_check = QSPI_WritePage(&hqspi, MT25TL01G_QPI_MODE, 0x100000, src, 10, DEFAULT_TIMEOUT);
-
-  error_check = Is_Ready_cmd(&hqspi, MT25TL01G_QPI_MODE);
-
-  // 11. Чтение данных
-  error_check = QSPI_FastRead(&hqspi, MT25TL01G_QPI_MODE, 0x100000, dst2, 50, DEFAULT_TIMEOUT);
+  // Чтение данных
+  error_check = QSPI_FastRead(&hqspi, MT25TL01G_QPI_MODE, 0x100000, dst2, 1024, DEFAULT_TIMEOUT);
 
   __NOP();
   /* USER CODE END 2 */
@@ -593,6 +580,49 @@ MT25TL01G_Error_t QSPI_EraseSector(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t M
 
     if (HAL_QSPI_Command(hqspi, &command_send, DEFAULT_TIMEOUT) != HAL_OK)
         return ERROR_CMD;
+
+    return NO_ERROR;
+}
+
+MT25TL01G_Error_t QSPI_Write_MultiPage(QSPI_HandleTypeDef *hqspi, MT25TL01G_Mode_t Mode, uint32_t Address, uint8_t* data_p, uint32_t data_size, uint32_t Timeout)
+{
+    const uint32_t PAGE_SIZE = 256;
+
+    uint32_t remaining_size = data_size;
+    uint32_t current_address = Address;
+    uint8_t* current_data_ptr = data_p;
+
+    while (remaining_size > 0)
+    {
+
+        uint32_t offset_in_page = current_address % PAGE_SIZE;
+        uint32_t bytes_to_write = PAGE_SIZE - offset_in_page;
+
+
+        if (remaining_size < bytes_to_write) {
+            bytes_to_write = remaining_size;
+        }
+
+
+        if (Write_Enable_cmd(hqspi, Mode) != NO_ERROR) {
+            return ERROR_CMD;
+        }
+
+
+        if (QSPI_WritePage(hqspi, Mode, current_address, current_data_ptr, bytes_to_write, Timeout) != NO_ERROR) {
+            return ERROR_TRANSMIT;
+        }
+
+
+        if (Is_Ready_cmd(hqspi, Mode) != NO_ERROR) {
+            return ERROR_AUTOPOLLING;
+        }
+
+
+        current_address += bytes_to_write;
+        current_data_ptr += bytes_to_write;
+        remaining_size -= bytes_to_write;
+    }
 
     return NO_ERROR;
 }

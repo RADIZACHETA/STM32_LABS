@@ -138,6 +138,8 @@ Error_Handler();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
 uint8_t dst[512]; // Объявляем массив
+uint8_t Radizacheta;
+
 
  if(HAL_SD_ReadBlocks(&hsd1, dst, 0, 1, HAL_MAX_DELAY) != HAL_OK) // Считываем нулевой сектор в массив
 {

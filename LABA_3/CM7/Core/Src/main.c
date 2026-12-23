@@ -27,6 +27,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "fatfs.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -56,7 +57,11 @@
 SD_HandleTypeDef hsd1;
 
 /* USER CODE BEGIN PV */
-
+FATFS fileSystem;
+FIL filetest;
+uint8_t filetext[12] = "I Love STM32";
+UINT testbyte;
+FRESULT result;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -130,11 +135,11 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_SDMMC1_SD_Init();
+  MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
 uint8_t dst[512]; // Объявляем массив
-uint8_t FAT1[128];
-uint8_t FAT2[128];
-if(HAL_SD_ReadBlocks(&hsd1, dst, 2048, 1, HAL_MAX_DELAY) != HAL_OK) // Считываем нулевой сектор в массив
+
+ if(HAL_SD_ReadBlocks(&hsd1, dst, 0, 1, HAL_MAX_DELAY) != HAL_OK) // Считываем нулевой сектор в массив
 {
 	Error_Handler();
 }
@@ -160,27 +165,126 @@ uint32_t BPB_FATSz32 = (dst[39] << 24) | (dst[38] << 16) | (dst[37] << 8) | dst[
 
 uint32_t BPB_RootClus = (dst[47] << 24) | (dst[46] << 16) | (dst[45] << 8) | dst[44];
 
-uint32_t FAT1_start_sector = 2048 + BPB_RsvdSecCnt; // Адрес первой FAT-таблицы
+uint32_t FAT1_start_sector = 0 + BPB_RsvdSecCnt; // Адрес первой FAT-таблицы
 
 uint32_t FAT2_start_sector = FAT1_start_sector + BPB_FATSz32; // Адрес второй FAT-таблицы
 
 uint32_t DataRegion_start_sector = FAT2_start_sector + BPB_FATSz32; // Адрес начала области данных
 
-uint32_t RootDir_start_sector = DataRegion_start_sector + (6 - 2) * BPB_SecPerClus;
+uint32_t RootDir_start_sector = DataRegion_start_sector + (BPB_RootClus - 2) * BPB_SecPerClus;
 
 uint32_t ClusterSize_bytes = BPB_SecPerClus * BPB_BytsPerSec;
+
+if(HAL_SD_ReadBlocks(&hsd1, dst, 0, 1, HAL_MAX_DELAY) != HAL_OK)
+{
+	Error_Handler();
+}
+
+
+
+/*if(f_mount(&fileSystem, SDPath, 1) == FR_OK)
+{
+	uint8_t path[13] = "testfile.txt";
+	path[12] = '\0';
+	result = f_open(&filetest, (char*)path, FA_WRITE | FA_CREATE_ALWAYS);
+	result = f_write(&filetest, filetext, 12, &testbyte);
+	result = f_close(&filetest);
+}
 
 if(HAL_SD_ReadBlocks(&hsd1, dst, RootDir_start_sector, 1, HAL_MAX_DELAY) != HAL_OK)
 {
 	Error_Handler();
 }
 
-if(HAL_SD_WriteBlocks(&hsd1, dst, RootDir_start_sector, 1, HAL_MAX_DELAY) != HAL_OK)
+*/
+/*uint8_t STM_READ[50];
+
+if(f_mount(&fileSystem, SDPath, 1) == FR_OK)
+{
+	uint8_t path[13] = "FATFST~1.txt";
+	path[12] = '\0';
+	result = f_open(&filetest, (char*)path, FA_READ);
+
+	if (result == FR_OK)
+	{
+		result = f_read(&filetest, STM_READ, sizeof(STM_READ), &testbyte);
+		result = f_close(&filetest);
+	}
+} */
+
+
+
+uint8_t image_buffer[30054];
+
+if (f_mount(&fileSystem, SDPath, 1) == FR_OK)
+{
+    result = f_open(&filetest, "red.bmp", FA_READ);
+
+    if (result == FR_OK)
+    {
+
+        UINT bytes_read;
+        for (int i = 0; i < 59; i++)
+        {
+            UINT read_size = 512;
+            if (i == 58)
+            {
+                read_size = 30054 - (58 * 512);
+            }
+
+            result = f_read(&filetest, &image_buffer[i * 512], read_size, &bytes_read);
+
+            if (result != FR_OK)
+            {
+                break;
+            }
+        }
+
+        result = f_close(&filetest);
+    }
+
+    for (int y = 40; y < 60; y++)
+    {
+        for (int x = 40; x < 60; x++)
+        {
+
+            int pixel_offset = 54 + (y * 100 + x) * 3;
+
+            image_buffer[pixel_offset + 0] = 0xFF;  // Синий
+            image_buffer[pixel_offset + 1] = 0x00;  // Зеленый
+            image_buffer[pixel_offset + 2] = 0x00;  // Красный
+        }
+    }
+
+    result = f_open(&filetest, "red.bmp", FA_WRITE);
+
+    if (result == FR_OK)
+    {
+        UINT bytes_written;
+        for (int i = 0; i < 59; i++)
+        {
+            UINT write_size = 512;
+            if (i == 58)
+            {
+                write_size = 30054 - (58 * 512);
+            }
+
+            result = f_write(&filetest, &image_buffer[i * 512], write_size, &bytes_written);
+
+            if (result != FR_OK)
+            {
+                break;
+            }
+        }
+
+        result = f_close(&filetest);
+    }
+}
+
+if(HAL_SD_ReadBlocks(&hsd1, dst, RootDir_start_sector, 1, HAL_MAX_DELAY) != HAL_OK)
 {
 	Error_Handler();
 }
-
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
